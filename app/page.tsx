@@ -1,4 +1,4 @@
-import { ArrowRight, BadgeCheck, Building2, CarFront, Clock3, Plane, Route, ShieldCheck, Star } from 'lucide-react';
+import { ArrowRight, BadgeCheck, Building2, CarFront, Clock3, Plane, Route, ShieldCheck, ShipWheel, Star } from 'lucide-react';
 import BookingForm from './components/BookingForm';
 import HeroCarousel from './components/HeroCarousel';
 import { SiteFooter, SiteHeader } from './components/SiteChrome';
@@ -6,10 +6,11 @@ import { ugandaImages } from './lib/uganda-images';
 
 export default function Home() {
   const journeys = [
-    { Icon: Plane, kicker: 'AIRPORT TRANSFERS', title: 'Smooth landings, every time.', text: 'Clear pickup coordination helps make your arrival feel effortless.', href: '/services/airport-transfers', image: ugandaImages.entebbeHighway.url },
-    { Icon: Clock3, kicker: 'HOURLY & FULL-DAY HIRE', title: 'Make the day entirely yours.', text: 'A professional chauffeur remains close, ready for every meeting or stop.', href: '/services/hourly-hire', image: ugandaImages.kampala.url },
-    { Icon: Route, kicker: 'CITY-TO-CITY', title: 'Between cities, beautifully.', text: 'Comfortable intercity travel across Kampala, Entebbe, Jinja and beyond.', href: '/services/city-to-city', image: ugandaImages.jinjaNile.url },
-    { Icon: Building2, kicker: 'BUSINESS TRAVEL', title: 'Every journey, one partner.', text: 'Reliable transport planning for teams, agencies and visiting delegates.', href: '/business', image: ugandaImages.kampalaMall.url },
+    { Icon: Plane, kicker: 'AIRPORT TRANSFERS', title: 'Smooth landings, every time.', text: 'Clear pickup coordination helps make your arrival feel effortless.', href: '/services/airport-transfers', bookingHref: '/?service=one-way#book', bookingLabel: 'Book this service', image: ugandaImages.entebbeHighway.url },
+    { Icon: Clock3, kicker: 'HOURLY & FULL-DAY HIRE', title: 'Make the day entirely yours.', text: 'A professional chauffeur remains close, ready for every meeting or stop.', href: '/services/hourly-hire', bookingHref: '/?service=hourly#book', bookingLabel: 'Book this service', image: ugandaImages.kampala.url },
+    { Icon: Route, kicker: 'CITY-TO-CITY', title: 'Between cities, beautifully.', text: 'Comfortable intercity travel across Kampala, Entebbe, Jinja and beyond.', href: '/services/city-to-city', bookingHref: '/?service=one-way#book', bookingLabel: 'Book this service', image: ugandaImages.jinjaNile.url },
+    { Icon: ShipWheel, kicker: 'PRIVATE BOAT HIRE', title: 'Make the lake your own.', text: 'Explore Lake Victoria with a private captain and a day planned around you.', href: '/services/boat-hire', bookingHref: '/?service=boat-hire#book', bookingLabel: 'Book this service', image: ugandaImages.lakeVictoria.url },
+    { Icon: Building2, kicker: 'BUSINESS TRAVEL', title: 'Every journey, one partner.', text: 'Reliable transport planning for teams, agencies and visiting delegates.', href: '/business', bookingHref: '/business#team-inquiry', bookingLabel: 'Talk to our team', image: ugandaImages.kampalaMall.url },
   ];
 
   return (
@@ -42,7 +43,7 @@ export default function Home() {
           <h2>Effortless journeys,<br /><em>tailored to you.</em></h2>
         </div>
         <div className="journey-grid">
-          {journeys.map(({ Icon, kicker, title, text, href, image }) => (
+          {journeys.map(({ Icon, kicker, title, text, href, bookingHref, bookingLabel, image }) => (
             <article className="journey-card" key={title}>
               <div className="journey-art" style={{ backgroundImage: `linear-gradient(180deg, rgba(13,23,20,.04), rgba(13,23,20,.24)), url('${image}')` }}>
                 <span><Icon strokeWidth={1.4} /></span>
@@ -51,7 +52,10 @@ export default function Home() {
                 <p>{kicker}</p>
                 <h3>{title}</h3>
                 <span>{text}</span>
-                <a href={href}>Learn more <ArrowRight size={15} /></a>
+                <div className="journey-actions">
+                  <a href={href}>Learn more <ArrowRight size={15} /></a>
+                  <a className="journey-book-link" href={bookingHref}>{bookingLabel} <ArrowRight size={15} /></a>
+                </div>
               </div>
             </article>
           ))}

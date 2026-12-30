@@ -302,7 +302,9 @@
 .service-directory-copy .section-kicker { margin-bottom: 10px; font-size: 9px; }
 .service-directory-copy h2 { margin: 0 0 9px; font-size: 20px; font-weight: 500; }
 .service-directory-copy > p:not(.section-kicker) { min-height: 64px; margin: 0; color: var(--pl-muted); font-size: 12px; line-height: 1.7; }
-.service-directory-copy > a { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; font-size: 12px; font-weight: 600; }
+.service-directory-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 18px; margin-top: 18px; }
+.service-directory-actions > a { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; }
+.service-directory-actions > a:last-child { color: var(--pl-green); }
 
 .locations-hero { min-height: 550px; }
 .locations-hero h1 { max-width: 650px; }

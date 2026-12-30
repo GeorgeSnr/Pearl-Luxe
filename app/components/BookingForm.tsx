@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowLeft, ArrowRight, Check, MapPin, ShieldCheck } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import LocationAutocomplete, { type GlobalLocation } from './LocationAutocomplete';
 
 type BookingDraft = {
@@ -54,6 +54,13 @@ export default function BookingForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [reference, setReference] = useState('');
+
+  useEffect(() => {
+    const requestedService = new URLSearchParams(window.location.search).get('service');
+    if (requestedService && Object.prototype.hasOwnProperty.call(serviceLabels, requestedService)) {
+      setDraft((current) => ({ ...current, serviceType: requestedService }));
+    }
+  }, []);
 
   function update<K extends keyof BookingDraft>(field: K, value: BookingDraft[K]) {
     setDraft((current) => ({ ...current, [field]: value }));
