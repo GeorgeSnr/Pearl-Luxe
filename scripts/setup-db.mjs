@@ -1,0 +1,17 @@
+import { neon } from '@neondatabase/serverless';
+const sql = neon(process.env.DATABASE_URL);
+await sql`CREATE TABLE IF NOT EXISTS inquiries (id BIGSERIAL PRIMARY KEY, pickup TEXT NOT NULL, destination TEXT NOT NULL, travel_date DATE NOT NULL, pickup_time TIME NOT NULL, service_type TEXT NOT NULL DEFAULT 'one-way', status TEXT NOT NULL DEFAULT 'new', created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
+await sql`ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS pickup_latitude DOUBLE PRECISION`;
+await sql`ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS pickup_longitude DOUBLE PRECISION`;
+await sql`ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS destination_latitude DOUBLE PRECISION`;
+await sql`ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS destination_longitude DOUBLE PRECISION`;
+await sql`ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS passenger_count INTEGER NOT NULL DEFAULT 1`;
+await sql`ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS vehicle_class TEXT NOT NULL DEFAULT 'business-class'`;
+await sql`ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS customer_name TEXT`;
+await sql`ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS customer_email TEXT`;
+await sql`ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS customer_phone TEXT`;
+await sql`ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS flight_number TEXT`;
+await sql`ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS notes TEXT`;
+await sql`CREATE TABLE IF NOT EXISTS media (id BIGSERIAL PRIMARY KEY, slug TEXT UNIQUE NOT NULL, category TEXT NOT NULL, object_key TEXT NOT NULL, content_type TEXT NOT NULL, alt_text TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
+await sql`CREATE TABLE IF NOT EXISTS team_inquiries (id BIGSERIAL PRIMARY KEY, customer_name TEXT NOT NULL, customer_email TEXT NOT NULL, customer_phone TEXT NOT NULL, company TEXT, service TEXT NOT NULL, message TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'new', created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
+console.log('inquiries table and team inquiry table ready');
