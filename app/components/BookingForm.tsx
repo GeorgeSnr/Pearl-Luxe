@@ -2,8 +2,8 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, Check, MapPin, ShieldCheck } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { ArrowLeft, ArrowRight, Check, Expand, MapPin, ShieldCheck, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { allVehicleOptions, boatVehicleOption, roadVehicleOptions, type VehicleClass } from '../lib/fleet-vehicles';
 import LocationAutocomplete, { type GlobalLocation } from './LocationAutocomplete';
 
@@ -74,8 +74,18 @@ export default function BookingForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [reference, setReference] = useState('');
+  const [expandedVehicleClass, setExpandedVehicleClass] = useState<VehicleClass | null>(null);
+  const vehiclePreviewRef = useRef<HTMLDialogElement>(null);
   const availableVehicles = draft.serviceType === 'boat-hire' ? [boatVehicleOption] : roadVehicleOptions;
-  const selectedVehicle = allVehicleOptions.find((vehicle) => vehicle.value === draft.vehicleClass);
+  const expandedVehicle = allVehicleOptions.find((vehicle) => vehicle.value === expandedVehicleClass);
+
+  useEffect(() => {
+    const dialog = vehiclePreviewRef.current;
+    if (!dialog) return;
+
+    if (expandedVehicle && !dialog.open) dialog.showModal();
+    if (!expandedVehicle && dialog.open) dialog.close();
+  }, [expandedVehicle]);
 
   useEffect(() => {
     const requestedService = new URLSearchParams(window.location.search).get('service');
@@ -121,7 +131,12 @@ export default function BookingForm() {
       return;
     }
 
-    if (step !== 2 || loading) return;
+    if (step === 2 || step === 3) {
+      setStep(step + 1);
+      return;
+    }
+
+    if (step !== 4 || loading) return;
     setLoading(true);
     try {
       const response = await fetch('/api/inquiries', {
@@ -134,7 +149,7 @@ export default function BookingForm() {
         throw new Error(result.message || 'Unable to send your request. Please try again.');
       }
       setReference(result.reference || '');
-      setStep(3);
+      setStep(5);
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : 'Unable to send your request. Please try again.');
     } finally {
@@ -142,7 +157,7 @@ export default function BookingForm() {
     }
   }
 
-  if (step === 3) {
+  if (step === 5) {
     return (
       <div className="booking-complete" role="status">
         <span className="booking-complete-icon"><Check size={22} /></span>
@@ -162,14 +177,29 @@ export default function BookingForm() {
       <div className="booking-heading">
         <div>
           <p className="booking-eyebrow">PEARL LUXE · UGANDA</p>
-          <h2>{step === 1 ? 'Where can we take you?' : 'A few details to confirm.'}</h2>
+          <h2>
+            {step === 1 && 'Where can we take you?'}
+            {step === 2 && 'A few details to confirm.'}
+            {step === 3 && 'Review your journey.'}
+            {step === 4 && 'Choose your vehicle.'}
+          </h2>
         </div>
-        {step === 2 && <button className="booking-back" type="button" onClick={() => setStep(1)} aria-label="Back to journey details"><ArrowLeft size={18} /></button>}
+        {step > 1 && (
+          <button
+            className="booking-back"
+            type="button"
+            onClick={() => setStep(step - 1)}
+            aria-label={`Back to ${step === 2 ? 'journey details' : step === 3 ? 'contact details' : 'journey review'}`}
+          >
+            <ArrowLeft size={18} />
+          </button>
+        )}
       </div>
       <ol className="booking-steps" aria-label="Booking progress">
-        <li className={step >= 1 ? 'current' : ''}><span>1</span> Journey</li>
-        <li className={step >= 2 ? 'current' : ''}><span>2</span> Contact</li>
-        <li><span>3</span> Confirm</li>
+        <li className={step >= 1 ? 'current' : ''} aria-current={step === 1 ? 'step' : undefined}><span>1</span> Journey</li>
+        <li className={step >= 2 ? 'current' : ''} aria-current={step === 2 ? 'step' : undefined}><span>2</span> Contact</li>
+        <li className={step >= 3 ? 'current' : ''} aria-current={step === 3 ? 'step' : undefined}><span>3</span> Review</li>
+        <li className={step >= 4 ? 'current' : ''} aria-current={step === 4 ? 'step' : undefined}><span>4</span> Vehicle</li>
       </ol>
 
       {step === 1 ? (
@@ -216,52 +246,17 @@ export default function BookingForm() {
               </select>
             </label>
           </div>
-          <fieldset className="booking-vehicle-fieldset">
-            <legend>Choose a vehicle</legend>
-            <div className="booking-vehicle-header">
-              <p>{draft.serviceType === 'boat-hire' ? 'Water journeys' : 'Road journeys'}</p>
-              <Link href="/fleet">View fleet <ArrowRight size={12} /></Link>
-            </div>
-            <div className={`booking-vehicle-grid${draft.serviceType === 'boat-hire' ? ' boat' : ''}`}>
-              {availableVehicles.map((vehicle) => (
-                <label
-                  className={`booking-vehicle-option${draft.vehicleClass === vehicle.value ? ' selected' : ''}`}
-                  key={vehicle.value}
-                >
-                  <input
-                    className="booking-vehicle-input"
-                    type="radio"
-                    name="vehicleClass"
-                    value={vehicle.value}
-                    checked={draft.vehicleClass === vehicle.value}
-                    onChange={() => update('vehicleClass', vehicle.value)}
-                  />
-                  <span className="booking-vehicle-content">
-                    <span className="booking-vehicle-image">
-                      <Image src={vehicle.image} alt={vehicle.imageAlt} fill sizes="(max-width: 560px) 90px, 130px" unoptimized loading="lazy" />
-                    </span>
-                    <span className="booking-vehicle-details">
-                      <span className="booking-vehicle-title">{vehicle.title}</span>
-                      <span className="booking-vehicle-description">{vehicle.shortDescription}</span>
-                    </span>
-                    {draft.vehicleClass === vehicle.value && <span className="booking-vehicle-check"><Check size={12} /></span>}
-                  </span>
-                </label>
-              ))}
-            </div>
-            <p className="booking-vehicle-note">Choose a preference; our team will confirm availability.</p>
-          </fieldset>
           <button className="submit" type="submit">Continue <ArrowRight size={16} /></button>
           <p className="booking-privacy"><ShieldCheck size={14} /> No payment is taken at this stage.</p>
         </>
-      ) : (
+      ) : step === 2 ? (
         <>
           <div className="booking-summary">
             <MapPin size={16} />
             <div>
               <strong>{draft.pickup}</strong>
               <span>{draft.destination}</span>
-              <small>{serviceLabels[draft.serviceType]} · {selectedVehicle?.title} · {draft.date} at {draft.time} · {draft.passengerCount} {draft.passengerCount === '1' ? 'passenger' : 'passengers'}</small>
+              <small>{serviceLabels[draft.serviceType]} · {draft.date} at {draft.time} · {draft.passengerCount} {draft.passengerCount === '1' ? 'passenger' : 'passengers'}</small>
             </div>
           </div>
           <label>Your name<input autoComplete="name" required value={draft.customerName} onChange={(event) => update('customerName', event.currentTarget.value)} placeholder="Full name" /></label>
@@ -280,11 +275,109 @@ export default function BookingForm() {
             </label>
           </div>
           <button className="submit" type="submit" disabled={loading}>
+            Continue to review <ArrowRight size={16} />
+          </button>
+          <p className="booking-privacy"><ShieldCheck size={14} /> No payment is taken at this stage.</p>
+        </>
+      ) : step === 3 ? (
+        <>
+          <div className="booking-review">
+            <div className="booking-review-section">
+              <p className="booking-eyebrow">JOURNEY</p>
+              <strong>{draft.pickup}</strong>
+              <ArrowRight size={14} />
+              <strong>{draft.destination}</strong>
+              <small>{serviceLabels[draft.serviceType]} · {draft.date} at {draft.time} · {draft.passengerCount} {draft.passengerCount === '1' ? 'passenger' : 'passengers'}</small>
+            </div>
+            <div className="booking-review-section">
+              <p className="booking-eyebrow">CONTACT</p>
+              <strong>{draft.customerName}</strong>
+              <span>{draft.customerEmail}</span>
+              <span>{draft.customerPhone}</span>
+              {draft.flightNumber && <small>Flight {draft.flightNumber}</small>}
+              {draft.notes && <small>{draft.notes}</small>}
+            </div>
+          </div>
+          <button className="submit" type="submit">Continue to vehicle <ArrowRight size={16} /></button>
+          <p className="booking-privacy"><ShieldCheck size={14} /> Check your details, then choose a preferred vehicle.</p>
+        </>
+      ) : (
+        <>
+          <div className="booking-vehicle-header">
+            <div>
+              <p>{draft.serviceType === 'boat-hire' ? 'WATER JOURNEY' : 'ROAD JOURNEY'}</p>
+              <span>Choose a preferred vehicle; our team will confirm availability.</span>
+            </div>
+            <Link href="/fleet">View fleet <ArrowRight size={12} /></Link>
+          </div>
+          <fieldset className={`booking-vehicle-grid${draft.serviceType === 'boat-hire' ? ' boat' : ''}`}>
+            <legend className="sr-only">Choose a vehicle</legend>
+            {availableVehicles.map((vehicle) => (
+              <article className={`booking-vehicle-option${draft.vehicleClass === vehicle.value ? ' selected' : ''}`} key={vehicle.value}>
+                <input
+                  className="booking-vehicle-input"
+                  id={`vehicle-${vehicle.value}`}
+                  type="radio"
+                  name="vehicleClass"
+                  value={vehicle.value}
+                  checked={draft.vehicleClass === vehicle.value}
+                  onChange={() => update('vehicleClass', vehicle.value)}
+                  required
+                />
+                <label className="booking-vehicle-content" htmlFor={`vehicle-${vehicle.value}`}>
+                  <span className="booking-vehicle-image">
+                    <Image src={vehicle.image} alt={vehicle.imageAlt} fill sizes="(max-width: 560px) 100vw, 33vw" unoptimized loading="lazy" />
+                  </span>
+                  <span className="booking-vehicle-details">
+                    <span className="booking-vehicle-title">{vehicle.title}</span>
+                    <span className="booking-vehicle-description">{vehicle.description}</span>
+                  </span>
+                  {draft.vehicleClass === vehicle.value && <span className="booking-vehicle-check"><Check size={14} /></span>}
+                </label>
+                <button className="booking-vehicle-expand" type="button" onClick={() => setExpandedVehicleClass(vehicle.value)}>
+                  <Expand size={13} /> View full screen
+                </button>
+              </article>
+            ))}
+          </fieldset>
+          <button className="submit" type="submit" disabled={loading}>
             {loading ? 'Sending request…' : 'Request this journey'} <ArrowRight size={16} />
           </button>
           <p className="booking-privacy"><ShieldCheck size={14} /> Our team will confirm availability before your journey.</p>
         </>
       )}
+      <dialog
+        ref={vehiclePreviewRef}
+        className="vehicle-preview-dialog"
+        onClose={() => setExpandedVehicleClass(null)}
+        aria-labelledby="vehicle-preview-title"
+      >
+        {expandedVehicle && (
+          <>
+            <div className="vehicle-preview-image">
+              <Image src={expandedVehicle.image} alt={expandedVehicle.imageAlt} fill sizes="100vw" unoptimized />
+            </div>
+            <button className="vehicle-preview-close" type="button" aria-label="Close full-screen vehicle preview" onClick={() => vehiclePreviewRef.current?.close()}>
+              <X size={22} />
+            </button>
+            <div className="vehicle-preview-details">
+              <p className="booking-eyebrow">{expandedVehicle.label}</p>
+              <h2 id="vehicle-preview-title">{expandedVehicle.title}</h2>
+              <p>{expandedVehicle.description}</p>
+              <button
+                type="button"
+                className="submit"
+                onClick={() => {
+                  update('vehicleClass', expandedVehicle.value);
+                  vehiclePreviewRef.current?.close();
+                }}
+              >
+                Choose this vehicle <Check size={16} />
+              </button>
+            </div>
+          </>
+        )}
+      </dialog>
       {error && <small className="booking-error" role="alert">{error}</small>}
     </form>
   );
