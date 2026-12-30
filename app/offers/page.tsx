@@ -29,6 +29,7 @@ export default function OffersPage() {
       ctaLabel="Ask about an offer"
       ctaHref="mailto:hello@pearlluxe.ug?subject=Pearl%20Luxe%20offers"
       secondaryLabel="Book a journey"
+      secondaryHref="/#book"
     />
   );
 }

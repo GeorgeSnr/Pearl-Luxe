@@ -52,6 +52,7 @@ const pages = {
     ],
     closingTitle: 'Keep the day moving at your pace.',
     ctaLabel: 'Plan a chauffeur day',
+    ctaHref: '/?service=hourly#book',
     storySide: 'copy-first' as const,
   },
   'city-to-city': {
@@ -103,6 +104,7 @@ const pages = {
     ],
     closingTitle: 'Let’s plan your time on the lake.',
     ctaLabel: 'Ask about boat hire',
+    ctaHref: '/?service=boat-hire#book',
     storySide: 'copy-first' as const,
   },
 };

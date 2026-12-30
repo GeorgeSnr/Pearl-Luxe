@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getDb } from '../../lib/db';
+import type { VehicleClass } from '../../lib/fleet-vehicles';
 
 type BookingRequest = {
   pickup: string;
@@ -8,7 +9,7 @@ type BookingRequest = {
   time: string;
   serviceType: 'one-way' | 'hourly' | 'boat-hire';
   passengerCount: number;
-  vehicleClass: 'business-class' | 'luxury-suv' | 'luxury-van';
+  vehicleClass: VehicleClass;
   customerName: string;
   customerEmail: string;
   customerPhone: string;
@@ -25,7 +26,7 @@ function isServiceType(value: unknown): value is BookingRequest['serviceType'] {
 }
 
 function isVehicleClass(value: unknown): value is BookingRequest['vehicleClass'] {
-  return value === 'business-class' || value === 'luxury-suv' || value === 'luxury-van';
+  return value === 'business-class' || value === 'luxury-suv' || value === 'luxury-van' || value === 'private-boat';
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -73,6 +74,7 @@ function validateBooking(value: unknown): BookingRequest | string {
   if (!Number.isInteger(passengerCount) || passengerCount < 1 || passengerCount > 8) return 'Choose between 1 and 8 passengers.';
   if (!isServiceType(serviceType)) return 'Choose a valid journey type.';
   if (!isVehicleClass(vehicleClass)) return 'Choose a valid vehicle class.';
+  if ((serviceType === 'boat-hire') !== (vehicleClass === 'private-boat')) return 'Choose a vehicle that matches your journey type.';
   if (flightNumber.length > 30) return 'Flight number must be 30 characters or fewer.';
   if (notes.length > 2000) return 'Additional notes must be 2,000 characters or fewer.';
 

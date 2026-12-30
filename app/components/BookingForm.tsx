@@ -1,8 +1,13 @@
 'use client';
 
+import Image from 'next/image';
+import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Check, MapPin, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { allVehicleOptions, boatVehicleOption, roadVehicleOptions, type VehicleClass } from '../lib/fleet-vehicles';
 import LocationAutocomplete, { type GlobalLocation } from './LocationAutocomplete';
+
+type ServiceType = 'one-way' | 'hourly' | 'boat-hire';
 
 type BookingDraft = {
   pickup: string;
@@ -14,8 +19,8 @@ type BookingDraft = {
   date: string;
   time: string;
   passengerCount: string;
-  vehicleClass: string;
-  serviceType: string;
+  vehicleClass: VehicleClass;
+  serviceType: ServiceType;
   customerName: string;
   customerEmail: string;
   customerPhone: string;
@@ -42,11 +47,26 @@ const initialDraft: BookingDraft = {
   notes: '',
 };
 
-const serviceLabels: Record<string, string> = {
+const serviceLabels: Record<ServiceType, string> = {
   'one-way': 'One way',
   hourly: 'By the hour',
   'boat-hire': 'Boat hire',
 };
+
+const serviceOptions: { value: ServiceType; label: string }[] = [
+  { value: 'one-way', label: serviceLabels['one-way'] },
+  { value: 'hourly', label: serviceLabels.hourly },
+  { value: 'boat-hire', label: serviceLabels['boat-hire'] },
+];
+
+function isServiceType(value: string | null): value is ServiceType {
+  return value !== null && Object.prototype.hasOwnProperty.call(serviceLabels, value);
+}
+
+function vehicleClassForService(vehicleClass: VehicleClass, serviceType: ServiceType): VehicleClass {
+  if (serviceType === 'boat-hire') return boatVehicleOption.value;
+  return vehicleClass === boatVehicleOption.value ? roadVehicleOptions[0].value : vehicleClass;
+}
 
 export default function BookingForm() {
   const [step, setStep] = useState(1);
@@ -54,16 +74,30 @@ export default function BookingForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [reference, setReference] = useState('');
+  const availableVehicles = draft.serviceType === 'boat-hire' ? [boatVehicleOption] : roadVehicleOptions;
+  const selectedVehicle = allVehicleOptions.find((vehicle) => vehicle.value === draft.vehicleClass);
 
   useEffect(() => {
     const requestedService = new URLSearchParams(window.location.search).get('service');
-    if (requestedService && Object.prototype.hasOwnProperty.call(serviceLabels, requestedService)) {
-      setDraft((current) => ({ ...current, serviceType: requestedService }));
+    if (isServiceType(requestedService)) {
+      setDraft((current) => ({
+        ...current,
+        serviceType: requestedService,
+        vehicleClass: vehicleClassForService(current.vehicleClass, requestedService),
+      }));
     }
   }, []);
 
   function update<K extends keyof BookingDraft>(field: K, value: BookingDraft[K]) {
     setDraft((current) => ({ ...current, [field]: value }));
+  }
+
+  function updateServiceType(serviceType: ServiceType) {
+    setDraft((current) => ({
+      ...current,
+      serviceType,
+      vehicleClass: vehicleClassForService(current.vehicleClass, serviceType),
+    }));
   }
 
   function updateLocation(
@@ -141,13 +175,13 @@ export default function BookingForm() {
       {step === 1 ? (
         <>
           <div className="tabs" aria-label="Choose a service">
-            {Object.entries(serviceLabels).map(([value, label]) => (
+            {serviceOptions.map(({ value, label }) => (
               <button
                 key={value}
                 type="button"
                 aria-pressed={draft.serviceType === value}
                 className={draft.serviceType === value ? 'active' : ''}
-                onClick={() => update('serviceType', value)}
+                onClick={() => updateServiceType(value)}
               >
                 {label}
               </button>
@@ -176,19 +210,47 @@ export default function BookingForm() {
             <label>Pickup time<input type="time" required value={draft.time} onChange={(event) => update('time', event.currentTarget.value)} /></label>
           </div>
           <div className="booking-fields booking-fields-trip">
-            <label>Passengers
+            <label className="booking-passengers">Passengers
               <select value={draft.passengerCount} onChange={(event) => update('passengerCount', event.currentTarget.value)}>
                 {[1, 2, 3, 4, 5, 6, 7, 8].map((count) => <option key={count} value={count}>{count} {count === 1 ? 'passenger' : 'passengers'}</option>)}
               </select>
             </label>
-            <label>Vehicle
-              <select value={draft.vehicleClass} onChange={(event) => update('vehicleClass', event.currentTarget.value)}>
-                <option value="business-class">Business Class</option>
-                <option value="luxury-suv">Luxury SUV</option>
-                <option value="luxury-van">Luxury Van</option>
-              </select>
-            </label>
           </div>
+          <fieldset className="booking-vehicle-fieldset">
+            <legend>Choose a vehicle</legend>
+            <div className="booking-vehicle-header">
+              <p>{draft.serviceType === 'boat-hire' ? 'Water journeys' : 'Road journeys'}</p>
+              <Link href="/fleet">View fleet <ArrowRight size={12} /></Link>
+            </div>
+            <div className={`booking-vehicle-grid${draft.serviceType === 'boat-hire' ? ' boat' : ''}`}>
+              {availableVehicles.map((vehicle) => (
+                <label
+                  className={`booking-vehicle-option${draft.vehicleClass === vehicle.value ? ' selected' : ''}`}
+                  key={vehicle.value}
+                >
+                  <input
+                    className="booking-vehicle-input"
+                    type="radio"
+                    name="vehicleClass"
+                    value={vehicle.value}
+                    checked={draft.vehicleClass === vehicle.value}
+                    onChange={() => update('vehicleClass', vehicle.value)}
+                  />
+                  <span className="booking-vehicle-content">
+                    <span className="booking-vehicle-image">
+                      <Image src={vehicle.image} alt={vehicle.imageAlt} fill sizes="(max-width: 560px) 90px, 130px" unoptimized loading="lazy" />
+                    </span>
+                    <span className="booking-vehicle-details">
+                      <span className="booking-vehicle-title">{vehicle.title}</span>
+                      <span className="booking-vehicle-description">{vehicle.shortDescription}</span>
+                    </span>
+                    {draft.vehicleClass === vehicle.value && <span className="booking-vehicle-check"><Check size={12} /></span>}
+                  </span>
+                </label>
+              ))}
+            </div>
+            <p className="booking-vehicle-note">Choose a preference; our team will confirm availability.</p>
+          </fieldset>
           <button className="submit" type="submit">Continue <ArrowRight size={16} /></button>
           <p className="booking-privacy"><ShieldCheck size={14} /> No payment is taken at this stage.</p>
         </>
@@ -199,7 +261,7 @@ export default function BookingForm() {
             <div>
               <strong>{draft.pickup}</strong>
               <span>{draft.destination}</span>
-              <small>{serviceLabels[draft.serviceType]} · {draft.date} at {draft.time} · {draft.passengerCount} {draft.passengerCount === '1' ? 'passenger' : 'passengers'}</small>
+              <small>{serviceLabels[draft.serviceType]} · {selectedVehicle?.title} · {draft.date} at {draft.time} · {draft.passengerCount} {draft.passengerCount === '1' ? 'passenger' : 'passengers'}</small>
             </div>
           </div>
           <label>Your name<input autoComplete="name" required value={draft.customerName} onChange={(event) => update('customerName', event.currentTarget.value)} placeholder="Full name" /></label>
