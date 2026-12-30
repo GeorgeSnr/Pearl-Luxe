@@ -377,11 +377,19 @@ button, input { font-family: inherit; }
 .booking-vehicle-grid.boat .booking-vehicle-title { font-size: 18px; }
 .booking-vehicle-expand { display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin: 9px auto 0; padding: 5px 0; border: 0; border-bottom: 1px solid transparent; border-radius: 0; background: transparent; color: #53675a; font-size: 10px; cursor: pointer; }
 .booking-vehicle-expand:hover, .booking-vehicle-expand:focus-visible { border-bottom-color: currentColor; }
-.booking-review { display: grid; gap: 12px; margin: 12px 0 16px; }
+.booking-review { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 12px 0 16px; }
 .booking-review-section { display: grid; gap: 6px; min-width: 0; padding: 14px; border: 1px solid #e3e7e0; background: #fafbf9; color: #48544d; font-size: 11px; overflow-wrap: anywhere; }
 .booking-review-section .booking-eyebrow { margin: 0 0 2px; }
 .booking-review-section > svg { color: #748477; }
 .booking-review-section > small { color: #737d75; line-height: 1.5; }
+.booking-review-journey { grid-column: 1 / -1; }
+.booking-review-route { display: flex; align-items: center; gap: 8px; }
+.booking-review-route > svg { flex: none; color: #748477; }
+.booking-review-vehicle { display: flex; align-items: center; gap: 10px; }
+.booking-review-vehicle-image { position: relative; display: block; width: 72px; height: 54px; flex: none; overflow: hidden; background: #e8ebe5; }
+.booking-review-vehicle-image img { object-fit: cover; }
+.booking-review-vehicle > span:last-child { display: grid; gap: 4px; }
+.booking-review-vehicle > span:last-child small { color: #737d75; font-size: 9px; }
 .vehicle-preview-dialog { position: fixed; inset: 0; width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; overflow: hidden; border: 0; background: #101814; color: #fff; }
 .vehicle-preview-dialog::backdrop { background: rgba(8, 16, 12, .92); }
 .vehicle-preview-image { position: absolute; inset: 0; background: #101814; }
@@ -945,6 +953,8 @@ footer p { color: var(--pl-muted); }
   .booking-vehicle-grid.boat .booking-vehicle-details { padding: 12px; }
   .booking-vehicle-grid.boat .booking-vehicle-title { font-size: 14px; }
   .booking-review-section { padding: 11px; }
+  .booking-review { grid-template-columns: 1fr; }
+  .booking-review-journey { grid-column: auto; }
   .vehicle-preview-details { padding: 36px 22px max(28px, env(safe-area-inset-bottom)); }
   .vehicle-preview-details > p:not(.booking-eyebrow) { font-size: 12px; }
   .journey-grid { grid-template-columns: 1fr; }
