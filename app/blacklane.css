@@ -123,22 +123,13 @@ button, input { font-family: inherit; }
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-weight: 600;
-  letter-spacing: 2.2px;
-  font-size: 12px;
+  flex: none;
 }
-.brand span {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--pl-black);
-  color: var(--pl-white);
-  font-family: 'Instrument Serif', serif;
-  font-size: 13px;
-  letter-spacing: 0;
+.brand-logo {
+  display: block;
+  width: 180px;
+  height: 60px;
+  object-fit: contain;
 }
 .navlinks { display: flex; gap: 34px; }
 .navlinks a {
@@ -165,7 +156,6 @@ button, input { font-family: inherit; }
 .navlinks a.active::after { transform: scaleX(1); }
 .navlinks a:focus-visible,
 .brand:focus-visible { outline: 2px solid var(--pl-gold); outline-offset: 4px; }
-.brand[aria-current='page'] span { box-shadow: 0 0 0 2px var(--pl-gold); }
 .navright { display: flex; align-items: center; gap: 25px; }
 .navlogin { font-weight: 500; }
 .nav-toggle { display: none; }
@@ -877,7 +867,7 @@ footer p { color: var(--pl-muted); }
 }
 
 @media (max-width: 560px) {
-  .brand { letter-spacing: 1.4px; }
+  .nav .brand-logo { width: 150px; height: 50px; }
   .hero-premium { padding: 0 16px 16px; }
   .hero-premium .herocopy { margin: 35px 0 17px; }
   .hero h1 { font-size: 46px; }
@@ -903,6 +893,10 @@ footer p { color: var(--pl-muted); }
   .footerlinks { display: none; }
   footer { grid-template-columns: 1fr; }
   footer p { order: 0; grid-column: auto; }
+}
+
+@media (max-width: 360px) {
+  .nav .brand-logo { width: 122px; height: 41px; }
 }
 
 .marketing-page { min-height: 100vh; background: var(--pl-paper); }

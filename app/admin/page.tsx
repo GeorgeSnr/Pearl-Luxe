@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -30,7 +31,10 @@ export default function Admin() {
   return (
     <main className="admin-shell">
       <aside className="admin-sidebar">
-        <Link className="admin-brand" href="/"><span>PL</span><b>PEARL LUXE<small>OPERATIONS</small></b></Link>
+        <Link className="admin-brand" href="/">
+          <Image className="admin-brand-logo" src="/pearl-luxe-logo.png" alt="Pearl Luxe Chauffeur and Boat Service Across Uganda" width={2172} height={724} priority />
+          <b className="admin-brand-label">OPERATIONS</b>
+        </Link>
         <p className="admin-nav-label">WORKSPACE</p>
         <nav aria-label="Operations navigation">
           <a className="admin-nav-link active" href="#overview"><LayoutDashboard size={17} />Overview</a>

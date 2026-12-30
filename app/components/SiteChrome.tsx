@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowRight, Menu, X } from 'lucide-react';
@@ -45,7 +46,9 @@ export function SiteHeader() {
 
   return (
     <nav className="nav">
-      <Link className="brand" href="/" aria-current={pathname === '/' ? 'page' : undefined}><span>PL</span> PEARL LUXE</Link>
+      <Link className="brand" href="/" aria-current={pathname === '/' ? 'page' : undefined}>
+        <Image className="brand-logo" src="/pearl-luxe-logo.png" alt="Pearl Luxe Chauffeur and Boat Service Across Uganda" width={2172} height={724} priority />
+      </Link>
       <div className={`navlinks${menuOpen ? ' navlinks-open' : ''}`}>
         {navigationItems.map(({ label, href, sectionId }) => {
           const activeRoute = pathname === href || pathname.startsWith(`${href}/`);
@@ -85,7 +88,9 @@ export function SiteHeader() {
 export function SiteFooter() {
   return (
     <footer className="site-footer">
-      <Link className="brand" href="/"><span>PL</span> PEARL LUXE</Link>
+      <Link className="brand" href="/">
+        <Image className="brand-logo" src="/pearl-luxe-logo.png" alt="Pearl Luxe Chauffeur and Boat Service Across Uganda" width={2172} height={724} />
+      </Link>
       <p>Premium chauffeur service across Uganda.</p>
       <div className="footerlinks">
         <Link href="/services">Services</Link>
